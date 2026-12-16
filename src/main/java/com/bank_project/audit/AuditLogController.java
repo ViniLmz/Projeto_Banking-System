@@ -55,12 +55,12 @@ public class AuditLogController {
     public ResponseEntity<Page<AuditLogResponse>> findWithFilters(
 
             @Parameter(
-                    description = "Username of the user who performed the action",
-                    example = "vinicius",
+                    description = "ID of the user who performed the action",
+                    example = "3",
                     in = ParameterIn.QUERY
             )
             @RequestParam(required = false)
-            String actorUsername,
+            Long actorId,
 
             @Parameter(
                     description = "Action performed, such as ACCOUNT_DEPOSIT or LOAN_APPROVED",
@@ -112,7 +112,7 @@ public class AuditLogController {
         );
 
         Page<AuditLogResponse> result = auditLogService.findWithFilters(
-                actorUsername,
+                actorId,
                 action,
                 resourceType,
                 startDate,

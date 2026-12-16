@@ -14,6 +14,8 @@ import com.bank_project.exception.UsernameAlreadyExistsException;
 import com.bank_project.user.AppUser;
 import com.bank_project.user.AppUserRepository;
 import com.bank_project.user.UserRole;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -22,6 +24,9 @@ import java.math.BigDecimal;
 
 @Service
 public class RegistrationService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(RegistrationService.class);
 
     private final AccountRepository accountRepository;
     private final CustumerRepository custumerRepository;
@@ -49,15 +54,20 @@ public class RegistrationService {
     @Transactional
     public RegistrationResponse save(RegistrationRequest request) {
 
+        log.debug("Starting customer registration");
+
         if (custumerRepository.existsByCpf(request.cpf())) {
+            log.warn("Registration rejected: CPF already exists");
             throw new CpfAlreadyExistsException();
         }
 
         if (custumerRepository.existsByEmail(request.email())) {
+            log.warn("Registration rejected: email already exists");
             throw new EmailAlreadyExistsException();
         }
 
         if (appUserRepository.existsByUsername(request.username())) {
+            log.warn("Registration rejected: username already exists");
             throw new UsernameAlreadyExistsException();
         }
 
@@ -82,7 +92,7 @@ public class RegistrationService {
 
         account.setCustomer(customer);
 
-        accountRepository.save(account);
+        account = accountRepository.save(account);
 
         String encryptedPassword =
                 passwordEncoder.encode(request.password());
@@ -94,7 +104,7 @@ public class RegistrationService {
                 UserRole.CUSTOMER
         );
 
-        appUserRepository.save(appUser);
+        appUser = appUserRepository.save(appUser);
 
         auditLogService.logForUser(
                 appUser,
@@ -102,6 +112,13 @@ public class RegistrationService {
                 "USER",
                 appUser.getId().toString(),
                 "User " + appUser.getUsername() + " registered successfully"
+        );
+
+        log.info(
+                "Customer registration completed. appUserId={}, customerId={}, accountId={}",
+                appUser.getId(),
+                customer.getId(),
+                account.getId()
         );
 
         return new RegistrationResponse(

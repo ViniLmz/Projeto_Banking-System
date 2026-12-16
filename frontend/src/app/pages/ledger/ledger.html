@@ -1,0 +1,141 @@
+<div class="ledger-container">
+
+  <div class="ledger-header">
+    <div>
+      <h2>Ledger</h2>
+      <p>Review the financial entries recorded for your account.</p>
+    </div>
+  </div>
+
+  <section class="account-section">
+
+    <div class="section-heading">
+      <h3>Account Selection</h3>
+    </div>
+
+    @if (accounts().length > 0) {
+      <div class="account-selector">
+
+        <label for="account">Select Account</label>
+
+        <select
+          id="account"
+          [value]="selectedAccountId()"
+          (change)="onAccountChange($event)"
+        >
+          @for (account of accounts(); track account.id) {
+            <option [value]="account.id">
+              {{ account.accountNumber }} - {{ account.accountType }}
+            </option>
+          }
+        </select>
+
+      </div>
+    } @else {
+      <p class="empty-message">No accounts available.</p>
+    }
+
+    @if (selectedAccount; as account) {
+      <div class="account-summary">
+
+        <div>
+          <span>Account Number</span>
+          <strong>{{ account.accountNumber }}</strong>
+        </div>
+
+        <div>
+          <span>Account Type</span>
+          <strong>{{ account.accountType }}</strong>
+        </div>
+
+        <div>
+          <span>Balance</span>
+          <strong>{{ account.balance | number:'1.2-2' }}</strong>
+        </div>
+
+        <div>
+          <span>Status</span>
+          <strong>{{ account.status }}</strong>
+        </div>
+
+      </div>
+    }
+
+  </section>
+
+  <section class="entries-section">
+
+    <div class="section-heading">
+      <h3>Ledger Entries</h3>
+      <span>{{ entries().length }} entries</span>
+    </div>
+
+    @if (loading()) {
+      <p class="loading-message">Loading ledger entries...</p>
+    }
+
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+
+    @if (!loading() && !errorMessage()) {
+
+      @if (entries().length > 0) {
+
+        <div class="table-wrapper">
+
+          <table>
+            <thead>
+              <tr>
+                <th>Entry ID</th>
+                <th>Type</th>
+                <th>Amount</th>
+                <th>Transfer ID</th>
+                <th>Date</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              @for (entry of entries(); track entry.id) {
+                <tr>
+                  <td>#{{ entry.id }}</td>
+
+                  <td>
+                    <span
+                      class="type-badge"
+                      [class.credit]="entry.type === 'CREDIT'"
+                      [class.debit]="entry.type === 'DEBIT'"
+                    >
+                      {{ entry.type }}
+                    </span>
+                  </td>
+
+                  <td class="amount">
+                    {{ entry.amount | number:'1.2-2' }}
+                  </td>
+
+                  <td>
+                    {{ entry.transferId ?? '—' }}
+                  </td>
+
+                  <td>
+                    {{ entry.createdAt | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+        </div>
+
+      } @else {
+        <p class="empty-message">
+          No ledger entries found for this account.
+        </p>
+      }
+
+    }
+
+  </section>
+
+</div>

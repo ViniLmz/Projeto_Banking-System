@@ -14,7 +14,7 @@ import org.springframework.context.annotation.Profile;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 @Configuration
-@Profile("!test")
+@Profile("dev")
 public class UserDataInitializer {
 
     @Bean
@@ -27,9 +27,16 @@ public class UserDataInitializer {
 
             if (repository.findByUsername("vinicius").isEmpty()) {
 
-                Custumer customer = custumerRepository.findByCpf("12345678900")
-                        .orElseThrow(() ->
-                                new RuntimeException("Customer not found"));
+                Custumer customer = custumerRepository
+                        .findByCpf("12345678900")
+                        .orElseGet(() -> custumerRepository.save(
+                                new Custumer(
+                                        null,
+                                        "Vinicius",
+                                        "12345678900",
+                                        "vinicius@corebank.com"
+                                )
+                        ));
 
                 AppUser user = new AppUser(
                         "vinicius",

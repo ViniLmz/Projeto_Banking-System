@@ -1,0 +1,75 @@
+<div class="dashboard-container">
+
+  <header class="dashboard-header">
+    <h1>Dashboard</h1>
+    <p>Overview of your bank accounts.</p>
+  </header>
+
+  @if (isLoading()) {
+    <p>Loading your accounts...</p>
+  }
+
+  @else if (errorMessage()) {
+    <div class="errorMessage">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @else {
+
+    <section class="summary-cards">
+
+      <div class="summary-card">
+        <h2>Total balance</h2>
+        <p>
+          {{ totalBalance() | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+        </p>
+      </div>
+
+      <div class="summary-card">
+        <h2>Total accounts</h2>
+        <p>{{ totalAccount() }}</p>
+      </div>
+
+    </section>
+
+    <section class="accounts-section">
+
+      <h2>My accounts</h2>
+
+      @if (accounts().length > 0) {
+
+        <div class="account-list">
+
+          @for (account of accounts(); track account.id) {
+
+            <div class="account-card">
+
+              <h3>{{ account.accountType }}</h3>
+
+              <p>Account number: {{ account.accountNumber }}</p>
+
+              <p>
+                Balance:
+                {{ account.balance | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </p>
+
+              <p>Status: {{ account.status }}</p>
+
+            </div>
+
+          }
+
+        </div>
+
+      }
+
+      @else {
+        <p>No accounts found.</p>
+      }
+
+    </section>
+
+  }
+
+</div>

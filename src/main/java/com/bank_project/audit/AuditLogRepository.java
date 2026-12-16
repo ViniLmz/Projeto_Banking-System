@@ -13,8 +13,7 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
 
     @Query("""
             SELECT a FROM AuditLog a
-            WHERE (:actorUsername IS NULL OR
-                   LOWER(a.actorUsername) LIKE LOWER(CONCAT('%', :actorUsername, '%')))
+            WHERE (:actorId IS NULL OR a.actorId = :actorId)
             AND (:action IS NULL OR a.action = :action)
             AND (:resourceType IS NULL OR a.resourceType = :resourceType)
             AND (:startDate IS NULL OR a.createdAt >= :startDate)
@@ -22,7 +21,7 @@ public interface AuditLogRepository extends JpaRepository<AuditLog, Long> {
             ORDER BY a.createdAt DESC
             """)
     Page<AuditLog> findWithFilters(
-            @Param("actorUsername") String actorUsername,
+            @Param("actorId") Long actorId,
             @Param("action") String action,
             @Param("resourceType") String resourceType,
             @Param("startDate") LocalDateTime startDate,

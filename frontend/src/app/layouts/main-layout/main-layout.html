@@ -1,0 +1,92 @@
+<div class="app-layout">
+
+  <aside class="sidebar">
+
+    <div class="sidebar-brand">
+      <h2>CORE BANK</h2>
+      <span>Banking System</span>
+    </div>
+
+    <nav class="sidebar-nav">
+
+      <p class="nav-section-title">MAIN MENU</p>
+
+      <a
+        routerLink="/dashboard"
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        <span>Dashboard</span>
+      </a>
+
+      <p class="nav-section-title">BANKING</p>
+
+     <a
+        routerLink="/accounts"
+        routerLinkActive="active"
+        class="nav-link"
+        >
+        Accounts
+    </a>
+
+     <a
+        routerLink="/transfers"
+        routerLinkActive="active"
+        class="nav-link"
+        >
+        Transfers
+    </a>
+
+      <a routerLink="/loans" class="nav-link">
+      Loans
+      </a>
+              @if (authService.isAdmin()) {
+          <a
+            routerLink="/audit-logs"
+            routerLinkActive="active"
+            class="nav-link"
+          >
+            Audit Logs
+          </a>
+        }
+          <a
+        routerLink="/ledger"
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        Ledger
+      </a>
+      <a
+        routerLink="/reconciliation"
+        routerLinkActive="active"
+        class="nav-link"
+      >
+        Reconciliation
+      </a>
+
+    </nav>
+
+    <div class="sidebar-footer">
+      <button type="button" class="logout-button" (click)="logout()">
+        Sign out
+      </button>
+    </div>
+
+  </aside>
+
+  <div class="main-content">
+
+    <header class="topbar">
+      <div>
+        <h1>Core Bank</h1>
+        <p>Banking Management System</p>
+      </div>
+    </header>
+
+    <main class="page-content">
+      <router-outlet></router-outlet>
+    </main>
+
+  </div>
+
+</div>

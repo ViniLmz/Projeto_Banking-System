@@ -1,0 +1,56 @@
+<div class="register-container">
+  <h1>Create your account</h1>
+  <p>Fill in your information to open your bank account.</p>
+    @if (successMessage()) {
+    <div class="successMessage">
+    {{ successMessage() }}
+    </div>
+    }
+
+    @if (errorMessage()) {
+    <div class="errorMessage">
+    {{ errorMessage() }}
+    </div>
+    }
+
+  <form (ngSubmit)="register()">
+    <div>
+      <label for="name">Full name</label>
+      <input id="name" type="text" [(ngModel)]="formData.name" name="name" placeholder="Enter your full name">
+    </div>
+
+    <div>
+      <label for="cpf">CPF</label>
+      <input id="cpf" [(ngModel)]="formData.cpf" name="cpf" type="text" placeholder="Enter your CPF">
+    </div>
+
+    <div>
+      <label for="email">Email</label>
+      <input id="email" type="email" name="email"  [(ngModel)]="formData.email"   placeholder="Enter your email">
+    </div>
+
+    <div>
+      <label for="accountType">Account type</label>
+      <select id="accountType" name="accountType" [(ngModel)]="formData.accountType">
+        <option value="CHECKING">Checking</option>
+        <option value="SAVINGS">Savings</option>
+      </select>
+    </div>
+
+    <div>
+      <label for="username">Username</label>
+      <input id="username" [(ngModel)]="formData.username"  name="username" type="text" placeholder="Choose a username">
+    </div>
+
+    <div>
+      <label for="password">Password</label>
+      <input id="password" type="password" name="password"  [(ngModel)]="formData.password"  placeholder="Create a password">
+    </div>
+
+    <button type="submit">Create account</button>
+  </form>   
+  <p class="login-prompt">
+  Already signed up?
+  <a routerLink="/login" class="login-button">Sign in</a>
+</p>
+</div>

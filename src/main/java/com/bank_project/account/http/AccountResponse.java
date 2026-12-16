@@ -1,3 +1,4 @@
+
 package com.bank_project.account.http;
 
 import com.bank_project.account.domain.AccountStatus;
@@ -11,5 +12,6 @@ public record AccountResponse(
         BigDecimal balance,
         AccountType accountType,
         AccountStatus status,
-        Long customerId
+        Long customerId,
+        Long appUserId
 ) {}

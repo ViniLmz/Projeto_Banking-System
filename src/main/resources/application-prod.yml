@@ -1,0 +1,12 @@
+
+spring:
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    show-sql: false
+
+logging:
+  level:
+    root: INFO
+    com.bank_project: INFO
+    org.springframework.security: WARN

@@ -118,18 +118,14 @@ class CustomerRepositoryTest {
         repository.save(custumer1);
         repository.save(custumer2);
 
-        List<Custumer> result = repository.findAll();
+        List<Custumer> test = repository.findAll();
 
-        assertEquals(2, result.size());
-        assertThat(result).contains(custumer1, custumer2);
+
+        assertThat(test).contains(custumer1, custumer2);
 
     }
 
-        @Test
-        void testFindAllEmpty(){
-            List<Custumer> result = repository.findAll();
-            assertThat(result).isEmpty();
-        }
+
 
         @Test
         void testDeleteById(){

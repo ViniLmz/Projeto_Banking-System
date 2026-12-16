@@ -9,6 +9,7 @@ import com.bank_project.custumer.Custumer;
 import com.bank_project.custumer.CustumerRepository;
 import com.bank_project.exception.InvalidLoanStatusException;
 import com.bank_project.exception.ResourceNotFoundException;
+import com.bank_project.ledger.LedgerService;
 import com.bank_project.user.CurrentUserService;
 
 import org.junit.jupiter.api.Test;
@@ -43,50 +44,29 @@ class LoanServiceTest {
     @Mock
     private AuditLogService auditLogService;
 
+    @Mock
+    private LedgerService ledgerService;
+
     @InjectMocks
     private LoanService loanService;
 
     @Test
-    void shouldSaveLoanAsAdmin() {
+    void shouldNotSaveLoanAsAdmin() {
 
         when(currentUserService.isAdmin()).thenReturn(true);
 
-        Custumer customer = new Custumer();
-        customer.setId(1L);
-
-        Account account = new Account();
-        account.setId(2L);
-        account.setBalance(new BigDecimal("5000.00"));
-        account.setStatus(AccountStatus.ACTIVE);
-        account.setCustomer(customer);
-
-        when(custumerRepository.findById(1L))
-                .thenReturn(Optional.of(customer));
-
-        when(accountRepository.findById(2L))
-                .thenReturn(Optional.of(account));
-
-        when(loanRepository.save(any(Loan.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
-
         LoanRequest request = new LoanRequest(
-                1L,
                 2L,
                 new BigDecimal("1000.00"),
-                new BigDecimal("2.5"),
                 10
         );
 
-        Loan loan = loanService.save(request);
+        assertThrows(
+                AccessDeniedException.class,
+                () -> loanService.save(request)
+        );
 
-        assertEquals(customer, loan.getCustomer());
-        assertEquals(account, loan.getAccount());
-        assertEquals(new BigDecimal("1000.00"), loan.getAmount());
-        assertEquals(new BigDecimal("2.5"), loan.getInterestRate());
-        assertEquals(10, loan.getInstallments());
-        assertEquals("PENDING", loan.getStatus());
-
-        verify(loanRepository).save(any(Loan.class));
+        verify(loanRepository, never()).save(any(Loan.class));
     }
 
     @Test
@@ -101,6 +81,8 @@ class LoanServiceTest {
         Account account = new Account();
         account.setId(2L);
         account.setCustomer(customer);
+        account.setBalance(new BigDecimal("5000.00"));
+        account.setStatus(AccountStatus.ACTIVE);
 
         when(custumerRepository.findById(1L))
                 .thenReturn(Optional.of(customer));
@@ -112,16 +94,18 @@ class LoanServiceTest {
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
         LoanRequest request = new LoanRequest(
-                999L,
                 2L,
                 new BigDecimal("1000.00"),
-                new BigDecimal("2.5"),
                 10
         );
 
         Loan loan = loanService.save(request);
 
-        assertEquals(1L, loan.getCustomer().getId());
+        assertEquals(customer, loan.getCustomer());
+        assertEquals(account, loan.getAccount());
+        assertEquals(new BigDecimal("1000.00"), loan.getAmount());
+        assertEquals(10, loan.getInstallments());
+        assertEquals("PENDING", loan.getStatus());
 
         verify(custumerRepository).findById(1L);
         verify(accountRepository).findByIdAndCustomerId(2L, 1L);
@@ -131,15 +115,15 @@ class LoanServiceTest {
     @Test
     void shouldThrowWhenCustomerNotFound() {
 
-        when(currentUserService.isAdmin()).thenReturn(true);
+        when(currentUserService.isAdmin()).thenReturn(false);
+        when(currentUserService.getCurrentCustomerId()).thenReturn(1L);
 
         when(custumerRepository.findById(1L))
                 .thenReturn(Optional.empty());
 
         LoanRequest request = new LoanRequest(
-                1L, 2L,
+                2L,
                 new BigDecimal("1000.00"),
-                new BigDecimal("2.5"),
                 10
         );
 
@@ -151,10 +135,12 @@ class LoanServiceTest {
         verify(loanRepository, never()).save(any(Loan.class));
     }
 
+
     @Test
     void shouldThrowWhenAccountNotFound() {
 
-        when(currentUserService.isAdmin()).thenReturn(true);
+        when(currentUserService.isAdmin()).thenReturn(false);
+        when(currentUserService.getCurrentCustomerId()).thenReturn(1L);
 
         Custumer customer = new Custumer();
         customer.setId(1L);
@@ -162,47 +148,12 @@ class LoanServiceTest {
         when(custumerRepository.findById(1L))
                 .thenReturn(Optional.of(customer));
 
-        when(accountRepository.findById(2L))
+        when(accountRepository.findByIdAndCustomerId(2L, 1L))
                 .thenReturn(Optional.empty());
 
         LoanRequest request = new LoanRequest(
-                1L, 2L,
+                2L,
                 new BigDecimal("1000.00"),
-                new BigDecimal("2.5"),
-                10
-        );
-
-        assertThrows(
-                ResourceNotFoundException.class,
-                () -> loanService.save(request)
-        );
-    }
-
-    @Test
-    void shouldNotSaveLoanWhenAccountBelongsToAnotherCustomer() {
-
-        when(currentUserService.isAdmin()).thenReturn(true);
-
-        Custumer customer = new Custumer();
-        customer.setId(1L);
-
-        Custumer otherCustomer = new Custumer();
-        otherCustomer.setId(2L);
-
-        Account account = new Account();
-        account.setId(2L);
-        account.setCustomer(otherCustomer);
-
-        when(custumerRepository.findById(1L))
-                .thenReturn(Optional.of(customer));
-
-        when(accountRepository.findById(2L))
-                .thenReturn(Optional.of(account));
-
-        LoanRequest request = new LoanRequest(
-                1L, 2L,
-                new BigDecimal("1000.00"),
-                new BigDecimal("2.5"),
                 10
         );
 
@@ -260,6 +211,8 @@ class LoanServiceTest {
 
         assertTrue(result.isPresent());
         assertEquals(1L, result.get().getId());
+
+        verify(loanRepository).findById(1L);
     }
 
     @Test
@@ -296,17 +249,17 @@ class LoanServiceTest {
 
         LoanUpdateRequest request = new LoanUpdateRequest(
                 new BigDecimal("2000.00"),
-                new BigDecimal("3.0"),
                 12
         );
 
         Loan updatedLoan = loanService.update(1L, request);
 
         assertEquals(new BigDecimal("2000.00"), updatedLoan.getAmount());
-        assertEquals(new BigDecimal("3.0"), updatedLoan.getInterestRate());
+        assertEquals(new BigDecimal("2.5"), updatedLoan.getInterestRate());
         assertEquals(12, updatedLoan.getInstallments());
 
         verify(loanRepository).findByIdWithLock(1L);
+        verify(loanRepository).save(loan);
     }
 
     @Test
@@ -320,7 +273,6 @@ class LoanServiceTest {
 
         LoanUpdateRequest request = new LoanUpdateRequest(
                 new BigDecimal("2000.00"),
-                new BigDecimal("3.0"),
                 12
         );
 
@@ -345,7 +297,6 @@ class LoanServiceTest {
 
         LoanUpdateRequest request = new LoanUpdateRequest(
                 new BigDecimal("2000.00"),
-                new BigDecimal("3.0"),
                 12
         );
 
@@ -353,6 +304,8 @@ class LoanServiceTest {
                 InvalidLoanStatusException.class,
                 () -> loanService.update(1L, request)
         );
+
+        verify(loanRepository, never()).save(any(Loan.class));
     }
 
     @Test
@@ -369,6 +322,7 @@ class LoanServiceTest {
 
         verify(loanRepository).delete(loan);
     }
+
 
     @Test
     void shouldNotDeleteLoanFromAnotherCustomer() {
@@ -433,6 +387,12 @@ class LoanServiceTest {
 
         verify(accountRepository).save(loan.getAccount());
         verify(loanRepository).save(loan);
+
+        verify(ledgerService).recordDeposit(
+                loan.getAccount(),
+                loan.getAmount()
+        );
+
         verify(auditLogService).log(
                 "LOAN_APPROVED",
                 "LOAN",
@@ -503,6 +463,7 @@ class LoanServiceTest {
         assertEquals("REJECTED", rejectedLoan.getStatus());
 
         verify(loanRepository).save(loan);
+
         verify(auditLogService).log(
                 "LOAN_REJECTED",
                 "LOAN",
@@ -554,6 +515,43 @@ class LoanServiceTest {
         );
     }
 
+    @Test
+    void shouldThrowWhenLoanNotFoundDuringApproval() {
+
+        when(currentUserService.isAdmin()).thenReturn(true);
+
+        when(loanRepository.findByIdWithLock(1L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> loanService.approve(1L)
+        );
+
+        verify(accountRepository, never()).findByIdWithLock(anyLong());
+    }
+
+    @Test
+    void shouldThrowWhenLoanNotFoundDuringRejection() {
+
+        when(currentUserService.isAdmin()).thenReturn(true);
+
+        when(loanRepository.findByIdWithLock(1L))
+                .thenReturn(Optional.empty());
+
+        assertThrows(
+                ResourceNotFoundException.class,
+                () -> loanService.reject(1L)
+        );
+
+        verify(auditLogService, never()).log(
+                anyString(),
+                anyString(),
+                anyString(),
+                anyString()
+        );
+    }
+
     private Loan createPendingLoan() {
 
         Custumer customer = new Custumer();
@@ -563,6 +561,7 @@ class LoanServiceTest {
         account.setId(1L);
         account.setCustomer(customer);
         account.setBalance(new BigDecimal("5000.00"));
+        account.setStatus(AccountStatus.ACTIVE);
 
         Loan loan = new Loan();
         loan.setId(1L);

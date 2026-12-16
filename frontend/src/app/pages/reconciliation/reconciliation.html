@@ -1,0 +1,191 @@
+
+<div class="reconciliation-container">
+
+  <div class="reconciliation-header">
+    <div>
+      <h2>Reconciliation</h2>
+      <p>Verify account balances and identify financial discrepancies.</p>
+    </div>
+  </div>
+
+  <section class="account-section">
+
+    <div class="section-heading">
+      <h3>Account Selection</h3>
+    </div>
+
+    @if (loadingAccounts()) {
+      <p class="loading-message">Loading accounts...</p>
+    } @else {
+
+      @if (accounts().length > 0) {
+
+        <div class="account-selector">
+
+          <label for="account">Select Account</label>
+
+          <select
+            id="account"
+            [value]="selectedAccountId() ?? ''"
+            (change)="onAccountChange($event)"
+          >
+            <option value="">Choose an account</option>
+
+            @for (account of accounts(); track account.id) {
+              <option [value]="account.id">
+                {{ account.accountNumber }} - {{ account.accountType }}
+              </option>
+            }
+
+          </select>
+
+        </div>
+
+        @if (selectedAccount; as account) {
+
+          <div class="account-summary">
+
+            <div>
+              <span>Account Number</span>
+              <strong>{{ account.accountNumber }}</strong>
+            </div>
+
+            <div>
+              <span>Account Type</span>
+              <strong>{{ account.accountType }}</strong>
+            </div>
+
+            <div>
+              <span>Current Balance</span>
+              <strong>{{ account.balance | number:'1.2-2' }}</strong>
+            </div>
+
+            <div>
+              <span>Status</span>
+              <strong>{{ account.status }}</strong>
+            </div>
+
+          </div>
+
+        }
+
+        <button
+          type="button"
+          class="reconcile-button"
+          [disabled]="!selectedAccountId() || reconciling()"
+          (click)="runReconciliation()"
+        >
+          {{ reconciling() ? 'Reconciling...' : 'Run Reconciliation' }}
+        </button>
+
+      } @else {
+        <p class="empty-message">No accounts available.</p>
+      }
+
+    }
+
+  </section>
+
+  <!-- Error Message -->
+  @if (errorMessage()) {
+    <div class="error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <!-- Reconciliation Results -->
+  @if (result(); as reconciliation) {
+
+    <section class="results-section">
+
+      <div class="section-heading">
+        <div>
+          <h3>Reconciliation Results</h3>
+          <p>Account ID: #{{ reconciliation.accountId }}</p>
+        </div>
+
+        <span
+          class="status-badge"
+          [class.reconciled]="reconciliation.status === 'RECONCILED'"
+          [class.discrepancy]="reconciliation.status === 'DISCREPANCY'"
+        >
+          {{ reconciliation.status }}
+        </span>
+      </div>
+
+      <div class="results-grid">
+
+        <div class="result-card">
+          <span>Opening Balance</span>
+          <strong>
+            {{ reconciliation.openingBalance | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="result-card">
+          <span>Total Credits</span>
+          <strong class="credit">
+            {{ reconciliation.totalCredits | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="result-card">
+          <span>Total Debits</span>
+          <strong class="debit">
+            {{ reconciliation.totalDebits | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="result-card">
+          <span>Expected Balance</span>
+          <strong>
+            {{ reconciliation.expectedBalance | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="result-card">
+          <span>Actual Balance</span>
+          <strong>
+            {{ reconciliation.actualBalance | number:'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="result-card">
+          <span>Difference</span>
+          <strong
+            [class.credit]="reconciliation.difference > 0"
+            [class.debit]="reconciliation.difference < 0"
+          >
+            {{ reconciliation.difference | number:'1.2-2' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <div
+        class="reconciliation-message"
+        [class.success]="reconciliation.status === 'RECONCILED'"
+        [class.warning]="reconciliation.status === 'DISCREPANCY'"
+      >
+
+        @if (reconciliation.status === 'RECONCILED') {
+          <strong>Reconciliation successful</strong>
+          <p>
+            The actual balance matches the expected balance.
+            No discrepancies were found.
+          </p>
+        } @else {
+          <strong>Financial discrepancy detected</strong>
+          <p>
+            The actual balance does not match the expected balance.
+            Please investigate the difference.
+          </p>
+        }
+
+      </div>
+
+    </section>
+
+  }
+
+</div>

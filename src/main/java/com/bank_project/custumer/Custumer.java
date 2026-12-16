@@ -1,6 +1,7 @@
 package com.bank_project.custumer;
 
 import com.bank_project.account.domain.Account;
+import com.bank_project.user.AppUser;
 import jakarta.persistence.*;
 
 import jakarta.validation.constraints.Email;
@@ -27,6 +28,17 @@ public class Custumer {
     @NotBlank
     private String cpf;
 
+    @OneToOne(mappedBy = "customer")
+    private AppUser appUser;
+
+    public AppUser getAppUser() {
+        return appUser;
+    }
+
+    public void setAppUser(AppUser appUser) {
+        this.appUser = appUser;
+    }
+    
     @OneToMany(mappedBy = "customer")
     private List<Account> accounts;
 

@@ -1,0 +1,259 @@
+
+<div class="loans-container">
+
+  <header class="loans-header">
+    <div>
+      <h1>Loans</h1>
+      <p>
+        @if (isAdmin()) {
+          Manage customer loan requests.
+        } @else {
+          Request and manage your loans.
+        }
+      </p>
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <div class="message success-message">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="message error-message">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (!isAdmin()) {
+
+    <section class="loan-form-section">
+
+      <div class="section-header">
+        <h2>Request a Loan</h2>
+        <p>Fill in the information below to submit your request.</p>
+      </div>
+
+      <form class="loan-form" (ngSubmit)="submitLoan()">
+
+        <div class="form-group">
+          <label for="account">Account</label>
+
+          @if (isLoadingAccounts()) {
+            <p class="loading-text">Loading accounts...</p>
+          } @else {
+
+            <select
+              id="account"
+              [ngModel]="accountId()"
+              (ngModelChange)="accountId.set($event)"
+              name="accountId"
+              required
+            >
+              <option [ngValue]="null" disabled>
+                Select an account
+              </option>
+
+              @for (account of accounts(); track account.id) {
+                @if (account.status === 'ACTIVE') {
+                  <option [ngValue]="account.id">
+                    {{ account.accountNumber }} - {{ account.accountType }}
+                  </option>
+                }
+              }
+            </select>
+          }
+        </div>
+
+        <div class="form-row">
+
+          <div class="form-group">
+            <label for="amount">Loan Amount</label>
+
+            <input
+              id="amount"
+              type="number"
+              name="amount"
+              [ngModel]="amount()"
+              (ngModelChange)="amount.set($event)"
+              placeholder="Enter loan amount"
+              min="0.01"
+              step="0.01"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="installments">Installments</label>
+
+            <input
+              id="installments"
+              type="number"
+              name="installments"
+              [ngModel]="installments()"
+              (ngModelChange)="installments.set($event)"
+              placeholder="Number of installments"
+              min="1"
+              step="1"
+              required
+            />
+          </div>
+
+        </div>
+
+        <button
+          type="submit"
+          class="primary-button"
+          [disabled]="isProcessing() || isLoadingAccounts() || accounts().length === 0"
+        >
+          {{ isProcessing() ? 'Submitting...' : 'Request Loan' }}
+        </button>
+
+      </form>
+    </section>
+
+  }
+
+  <section class="loans-list-section">
+
+    <div class="section-header">
+      <div>
+        <h2>
+          @if (isAdmin()) {
+            Loan Requests
+          } @else {
+            My Loans
+          }
+        </h2>
+
+        <p>
+          @if (isAdmin()) {
+            Review and manage submitted loan requests.
+          } @else {
+            Track the status of your loan requests.
+          }
+        </p>
+      </div>
+
+      <span class="loan-count">
+        {{ loans().length }} loans
+      </span>
+    </div>
+
+    @if (isLoadingLoans()) {
+
+      <div class="loading-state">
+        Loading loans...
+      </div>
+
+    } @else if (loans().length === 0) {
+
+      <div class="empty-state">
+        <h3>No loans found</h3>
+        <p>There are currently no loan requests to display.</p>
+      </div>
+
+    } @else {
+
+      <div class="table-wrapper">
+
+        <table class="loans-table">
+
+          <thead>
+            <tr>
+              <th>Loan ID</th>
+              @if (isAdmin()) {
+                <th>Customer ID</th>
+              }
+              <th>Account ID</th>
+              <th>Amount</th>
+              <th>Interest Rate</th>
+              <th>Installments</th>
+              <th>Status</th>
+              <th>Created At</th>
+              @if (isAdmin()) {
+                <th>Actions</th>
+              }
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (loan of loans(); track loan.id) {
+
+              <tr>
+                <td>#{{ loan.id }}</td>
+
+                @if (isAdmin()) {
+                  <td>{{ loan.customerId }}</td>
+                }
+
+                <td>{{ loan.accountId }}</td>
+
+                <td class="amount-cell">
+                  {{ loan.amount }}
+                </td>
+
+                <td>{{ loan.interestRate }}%</td>
+
+                <td>{{ loan.installments }}</td>
+
+                <td>
+                  <span
+                    class="status-badge"
+                    [class.pending]="loan.status === 'PENDING'"
+                    [class.approved]="loan.status === 'APPROVED'"
+                    [class.rejected]="loan.status === 'REJECTED'"
+                  >
+                    {{ loan.status }}
+                  </span>
+                </td>
+
+                <td>{{ loan.createdAt | date:'MMM d, y' }}</td>
+
+                @if (isAdmin()) {
+                  <td class="actions-cell">
+
+                    @if (loan.status === 'PENDING') {
+
+                      <button
+                        type="button"
+                        class="approve-button"
+                        [disabled]="isProcessing()"
+                        (click)="approveLoan(loan.id)"
+                      >
+                        Approve
+                      </button>
+
+                      <button
+                        type="button"
+                        class="reject-button"
+                        [disabled]="isProcessing()"
+                        (click)="rejectLoan(loan.id)"
+                      >
+                        Reject
+                      </button>
+
+                    } @else {
+                      <span class="no-actions">No actions</span>
+                    }
+
+                  </td>
+                }
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+  </section>
+
+</div>

@@ -1,0 +1,178 @@
+
+<div class="accounts-container">
+
+  <header class="accounts-header">
+    <div>
+      <h1>Accounts</h1>
+      <p>Manage and view your bank accounts.</p>
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <div class="successMessage">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="errorMessage">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  @if (isLoading()) {
+    <p class="loading-message">Loading accounts...</p>
+  }
+
+  @else {
+
+    <section class="accounts-summary">
+      <div class="summary-card">
+        <h2>Total accounts</h2>
+        <p>{{ totalAccounts() }}</p>
+      </div>
+    </section>
+
+    <section class="accounts-section">
+
+      <h2>All accounts</h2>
+
+      @if (accounts().length > 0) {
+
+        <div class="accounts-list">
+
+          @for (account of accounts(); track account.id) {
+
+            <article class="account-card">
+
+              <div class="account-card-header">
+                <h3>{{ account.accountType }}</h3>
+
+                <span class="account-status">
+                  {{ account.status }}
+                </span>
+              </div>
+
+              <div class="account-number">
+                <span>Account number</span>
+                <p>{{ account.accountNumber }}</p>
+              </div>
+
+              <div class="account-balance">
+                <span>Available balance</span>
+
+                <p>
+                  {{ account.balance | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+                </p>
+              </div>
+
+              <div class="account-details">
+
+                <span>Account ID: {{ account.id }}</span>
+
+                @if (isAdmin()) {
+                  <span>
+                    AppUser ID:
+                    {{ account.appUserId ?? 'Not linked' }}
+                  </span>
+                }
+
+              </div>
+
+              @if (isAdmin()) {
+
+                <div class="admin-actions">
+
+                  <h4>Account management</h4>
+
+                  <button
+                    type="button"
+                    (click)="toggleStatus(account)"
+                    [disabled]="isProcessing()"
+                  >
+                    {{ account.status === 'ACTIVE' ? 'Block account' : 'Unblock account' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    (click)="toggleType(account)"
+                    [disabled]="isProcessing()"
+                  >
+                    {{ account.accountType === 'CHECKING' ? 'Change to Savings' : 'Change to Checking' }}
+                  </button>
+
+                  <button
+                    type="button"
+                    class="delete-account-button"
+                    (click)="deleteAccount(account.id)"
+                    [disabled]="isProcessing()"
+                  >
+                    Delete account
+                  </button>
+
+                </div>
+              }
+
+              <div class="transaction-section">
+
+                <h4>Deposit</h4>
+
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Enter amount"
+                  [ngModel]="depositAmounts()[account.id] ?? null"
+                  (ngModelChange)="setDepositAmount(account.id, $event)"
+                />
+
+                <button
+                  type="button"
+                  (click)="deposit(account.id)"
+                  [disabled]="isProcessing()"
+                >
+                  {{ isProcessing() ? 'Processing...' : 'Deposit' }}
+                </button>
+
+              </div>
+
+              <div class="transaction-section">
+
+                <h4>Withdraw</h4>
+
+                <input
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="Enter amount"
+                  [ngModel]="withdrawAmounts()[account.id] ?? null"
+                  (ngModelChange)="setWithdrawAmount(account.id, $event)"
+                />
+
+                <button
+                  type="button"
+                  (click)="withdraw(account.id)"
+                  [disabled]="isProcessing()"
+                >
+                  {{ isProcessing() ? 'Processing...' : 'Withdraw' }}
+                </button>
+
+              </div>
+
+            </article>
+
+          }
+
+        </div>
+
+      }
+
+      @else {
+        <p class="empty-message">No accounts found.</p>
+      }
+
+    </section>
+
+  }
+
+</div>

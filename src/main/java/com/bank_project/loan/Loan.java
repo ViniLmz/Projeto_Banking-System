@@ -1,3 +1,4 @@
+
 package com.bank_project.loan;
 
 import com.bank_project.account.domain.Account;
@@ -15,12 +16,12 @@ public class Loan {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne
-    @JoinColumn(name = "customer_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "customer_id", nullable = false)
     private Custumer customer;
 
-    @ManyToOne
-    @JoinColumn(name = "account_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "account_id", nullable = false)
     private Account account;
 
     private BigDecimal amount;
@@ -33,10 +34,8 @@ public class Loan {
 
     private LocalDateTime createdAt;
 
-
     public Loan() {
     }
-
 
     public Loan(Long id, Custumer customer, Account account, BigDecimal amount,
                 BigDecimal interestRate, Integer installments,
@@ -44,15 +43,13 @@ public class Loan {
 
         this.id = id;
         this.customer = customer;
-        this.account=account;
+        this.account = account;
         this.amount = amount;
         this.interestRate = interestRate;
         this.installments = installments;
         this.status = status;
         this.createdAt = createdAt;
     }
-
-
 
     public Long getId() {
         return id;
@@ -62,14 +59,13 @@ public class Loan {
         this.id = id;
     }
 
-    public void setAccount(Account account) {
-        this.account = account;
-    }
-
-    public Account getAccount(){
+    public Account getAccount() {
         return account;
     }
 
+    public void setAccount(Account account) {
+        this.account = account;
+    }
 
     public Custumer getCustomer() {
         return customer;
@@ -79,7 +75,6 @@ public class Loan {
         this.customer = customer;
     }
 
-
     public BigDecimal getAmount() {
         return amount;
     }
@@ -87,7 +82,6 @@ public class Loan {
     public void setAmount(BigDecimal amount) {
         this.amount = amount;
     }
-
 
     public BigDecimal getInterestRate() {
         return interestRate;
@@ -97,7 +91,6 @@ public class Loan {
         this.interestRate = interestRate;
     }
 
-
     public Integer getInstallments() {
         return installments;
     }
@@ -106,7 +99,6 @@ public class Loan {
         this.installments = installments;
     }
 
-
     public String getStatus() {
         return status;
     }
@@ -114,7 +106,6 @@ public class Loan {
     public void setStatus(String status) {
         this.status = status;
     }
-
 
     public LocalDateTime getCreatedAt() {
         return createdAt;

@@ -16,11 +16,17 @@ import com.bank_project.exception.*;
 import com.bank_project.ledger.LedgerService;
 import com.bank_project.user.CurrentUserService;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class TransferService {
+
+    private static final Logger log =
+            LoggerFactory.getLogger(TransferService.class);
 
     private final AccountRepository accountRepository;
     private final TransferRepository transferRepository;
@@ -31,7 +37,10 @@ public class TransferService {
     public TransferService(
             AccountRepository accountRepository,
             TransferRepository transferRepository,
-            CurrentUserService currentUserService, LedgerService ledgerService, AuditLogService auditLogService) {
+            CurrentUserService currentUserService,
+            LedgerService ledgerService,
+            AuditLogService auditLogService) {
+
         this.accountRepository = accountRepository;
         this.transferRepository = transferRepository;
         this.currentUserService = currentUserService;
@@ -57,7 +66,14 @@ public class TransferService {
     @Transactional
     public Transfer transfer(String idempotencyKey, TransferRequest request) {
 
+        log.debug(
+                "Processing transfer request. sourceAccountId={}, targetAccountId={}",
+                request.sourceAccountId(),
+                request.targetAccountId()
+        );
+
         if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            log.warn("Transfer rejected: idempotency key is missing");
             throw new IllegalArgumentException("Idempotency-Key cannot be blank");
         }
 
@@ -80,14 +96,23 @@ public class TransferService {
                     .compareTo(request.amount()) == 0;
 
             if (!sameSource || !sameTarget || !sameAmount) {
+
+                log.warn(
+                        "Transfer rejected: idempotency key reused with different data"
+                );
+
                 throw new IdempotencyKeyConflictException(
                         "Idempotency key already used with different transfer data"
                 );
             }
 
+            log.info(
+                    "Returning existing transfer. transferId={}",
+                    existing.getId()
+            );
+
             return existing;
         }
-
 
         List<Account> lockedAccounts = accountRepository.findAllByIdsWithLock(
                 List.of(request.sourceAccountId(), request.targetAccountId())
@@ -96,7 +121,7 @@ public class TransferService {
         Map<Long, Account> accountsById = lockedAccounts.stream()
                 .collect(Collectors.toMap(Account::getId, Function.identity()));
 
-            Account source = accountsById.get(request.sourceAccountId());
+        Account source = accountsById.get(request.sourceAccountId());
 
         if (source == null || (!currentUserService.isAdmin()
                 && !source.getCustomer().getId()
@@ -119,24 +144,37 @@ public class TransferService {
         }
 
         if (source.getStatus() == AccountStatus.BLOCKED) {
+            log.warn(
+                    "Transfer rejected: source account is blocked. accountId={}",
+                    source.getId()
+            );
+
             throw new BlockedAccountException("Source account is blocked");
         }
 
         if (target.getStatus() == AccountStatus.BLOCKED) {
+            log.warn(
+                    "Transfer rejected: target account is blocked. accountId={}",
+                    target.getId()
+            );
+
             throw new BlockedAccountException("Target account is blocked");
         }
 
         if (source.getBalance().compareTo(request.amount()) < 0) {
+            log.warn(
+                    "Transfer rejected: insufficient balance. sourceAccountId={}",
+                    source.getId()
+            );
+
             throw new InsufficientBalanceException("Insufficient balance");
         }
-
 
         source.setBalance(source.getBalance().subtract(request.amount()));
         target.setBalance(target.getBalance().add(request.amount()));
 
         accountRepository.save(source);
         accountRepository.save(target);
-
 
         Transfer transfer = new Transfer(
                 null,
@@ -162,6 +200,13 @@ public class TransferService {
                         + target.getAccountNumber()
         );
 
+        log.info(
+                "Transfer processed. transferId={}, sourceAccountId={}, targetAccountId={}",
+                savedTransfer.getId(),
+                source.getId(),
+                target.getId()
+        );
+
         return savedTransfer;
     }
 
@@ -170,8 +215,6 @@ public class TransferService {
         if (currentUserService.isAdmin()) {
             return transferRepository.findAll();
         }
-
-
 
         Long customerId = currentUserService.getCurrentCustomerId();
 

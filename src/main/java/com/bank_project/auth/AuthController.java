@@ -1,7 +1,7 @@
 
 package com.bank_project.auth;
 
-import com.bank_project.loan.LoanResponse;
+import com.bank_project.user.CurrentUserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
@@ -13,11 +13,13 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/auth")
 public class AuthController {
 
+
     private final AuthService authService;
+    private final CurrentUserService currentUserService;
 
-
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, CurrentUserService currentUserService) {
         this.authService = authService;
+        this.currentUserService = currentUserService;
     }
 
 
@@ -36,6 +38,19 @@ public class AuthController {
         LoginResponse response = new LoginResponse(
                 token,
                 "Bearer"
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
+    @GetMapping("/me")
+    public ResponseEntity<CurrentUserResponse> getCurrentUser() {
+
+        var user = currentUserService.getCurrentUser();
+
+        CurrentUserResponse response = new CurrentUserResponse(
+                user.getUsername(),
+                user.getRole()
         );
 
         return ResponseEntity.ok(response);

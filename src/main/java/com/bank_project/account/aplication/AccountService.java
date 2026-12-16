@@ -16,6 +16,10 @@ import com.bank_project.exception.InsufficientBalanceException;
 import com.bank_project.exception.ResourceNotFoundException;
 import com.bank_project.ledger.LedgerService;
 import com.bank_project.user.CurrentUserService;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,6 +31,9 @@ import java.util.Optional;
 @Service
 public class AccountService {
 
+    private static final Logger log =
+            LoggerFactory.getLogger(AccountService.class);
+
     private final LedgerService ledgerService;
     private final AccountRepository accountRepository;
     private final CustumerRepository custumerRepository;
@@ -34,7 +41,8 @@ public class AccountService {
     private final AuditLogService auditLogService;
 
     public AccountService(
-            LedgerService ledgerService, AccountRepository accountRepository,
+            LedgerService ledgerService,
+            AccountRepository accountRepository,
             CustumerRepository custumerRepository,
             CurrentUserService currentUserService,
             AuditLogService auditLogService
@@ -47,6 +55,8 @@ public class AccountService {
     }
 
     private Account findAccountForCurrentUser(Long id) {
+
+        log.debug("Searching account. accountId={}", id);
 
         if (currentUserService.isAdmin()) {
             return accountRepository.findById(id)
@@ -61,19 +71,34 @@ public class AccountService {
                         "Account not found with id: " + id));
     }
 
-
     public List<Account> findAll() {
 
         if (currentUserService.isAdmin()) {
-            return accountRepository.findAll();
+
+            List<Account> accounts = accountRepository.findAll();
+
+            log.info("All accounts retrieved. count={}", accounts.size());
+
+            return accounts;
         }
 
         Long customerId = currentUserService.getCurrentCustomerId();
 
-        return accountRepository.findAllByCustomerId(customerId);
+        List<Account> accounts =
+                accountRepository.findAllByCustomerId(customerId);
+
+        log.info(
+                "Customer accounts retrieved. customerId={}, count={}",
+                customerId,
+                accounts.size()
+        );
+
+        return accounts;
     }
 
     public Optional<Account> findById(Long id) {
+
+        log.debug("Searching account. accountId={}", id);
 
         if (currentUserService.isAdmin()) {
             return accountRepository.findById(id);
@@ -88,7 +113,12 @@ public class AccountService {
     public Account save(AccountRequest request) {
 
         if (accountRepository.existsByAccountNumber(request.accountNumber())) {
-            throw new AccountNumberAlreadyExistsException("Account number already exists");
+
+            log.warn("Account creation rejected: account number already exists");
+
+            throw new AccountNumberAlreadyExistsException(
+                    "Account number already exists"
+            );
         }
 
         Custumer customer;
@@ -96,17 +126,28 @@ public class AccountService {
         if (currentUserService.isAdmin()) {
 
             if (request.customerId() == null) {
-                throw new IllegalArgumentException("Customer ID is required for administrators");
+                log.warn("Account creation rejected: customer ID is missing");
+
+                throw new IllegalArgumentException(
+                        "Customer ID is required for administrators"
+                );
             }
 
             customer = custumerRepository.findById(request.customerId())
-                    .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+                    .orElseThrow(() ->
+                            new ResourceNotFoundException("Customer not found")
+                    );
 
         } else {
+
             customer = currentUserService.getCurrentUser().getCustomer();
 
             if (customer == null) {
-                throw new ResourceNotFoundException("Customer not found for authenticated user");
+                log.warn("Account creation failed: authenticated user has no customer");
+
+                throw new ResourceNotFoundException(
+                        "Customer not found for authenticated user"
+                );
             }
         }
 
@@ -129,6 +170,12 @@ public class AccountService {
                 "Account created: " + savedAccount.getAccountNumber()
         );
 
+        log.info(
+                "Account created successfully. accountId={}, customerId={}",
+                savedAccount.getId(),
+                customer.getId()
+        );
+
         return savedAccount;
     }
 
@@ -148,8 +195,9 @@ public class AccountService {
         );
 
         accountRepository.delete(account);
-    }
 
+        log.info("Account deleted successfully. accountId={}", id);
+    }
 
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -168,10 +216,14 @@ public class AccountService {
                 "Account type updated to: " + account.getAccountType()
         );
 
+        log.info(
+                "Account type updated successfully. accountId={}, accountType={}",
+                id,
+                account.getAccountType()
+        );
+
         return account;
     }
-
-
 
     @Transactional
     public Account deposit(Long id, TransactionRequest request) {
@@ -179,7 +231,15 @@ public class AccountService {
         Account account = findAccountForCurrentUserWithLock(id);
 
         if (account.getStatus() == AccountStatus.BLOCKED) {
-            throw new BlockedAccountException("This account is currently blocked");
+
+            log.warn(
+                    "Deposit rejected: account is blocked. accountId={}",
+                    id
+            );
+
+            throw new BlockedAccountException(
+                    "This account is currently blocked"
+            );
         }
 
         account.setBalance(
@@ -187,6 +247,7 @@ public class AccountService {
         );
 
         Account savedAccount = accountRepository.save(account);
+
         ledgerService.recordDeposit(savedAccount, request.amount());
 
         auditLogService.log(
@@ -197,22 +258,38 @@ public class AccountService {
                         + " performed. New balance: " + savedAccount.getBalance()
         );
 
+        log.info(
+                "Deposit processed successfully. accountId={}",
+                savedAccount.getId()
+        );
+
         return savedAccount;
     }
-
-
 
     @Transactional
     public Account withdraw(Long id, TransactionRequest request) {
 
         Account account = findAccountForCurrentUserWithLock(id);
 
-
         if (account.getStatus() == AccountStatus.BLOCKED) {
-            throw new BlockedAccountException("This account is currently blocked");
+
+            log.warn(
+                    "Withdrawal rejected: account is blocked. accountId={}",
+                    id
+            );
+
+            throw new BlockedAccountException(
+                    "This account is currently blocked"
+            );
         }
 
         if (request.amount().compareTo(account.getBalance()) > 0) {
+
+            log.warn(
+                    "Withdrawal rejected: insufficient balance. accountId={}",
+                    id
+            );
+
             throw new InsufficientBalanceException("Insufficient balance");
         }
 
@@ -221,6 +298,7 @@ public class AccountService {
         );
 
         Account savedWithdraw = accountRepository.save(account);
+
         ledgerService.recordWithdrawal(savedWithdraw, request.amount());
 
         auditLogService.log(
@@ -231,10 +309,13 @@ public class AccountService {
                         + " performed. New balance: " + savedWithdraw.getBalance()
         );
 
+        log.info(
+                "Withdrawal processed successfully. accountId={}",
+                savedWithdraw.getId()
+        );
+
         return savedWithdraw;
     }
-
-
 
     @Transactional
     @PreAuthorize("hasRole('ADMIN')")
@@ -243,7 +324,11 @@ public class AccountService {
         Account account = accountRepository.findById(id)
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
-                                "Account not found with id: " + id));
+                                "Account not found with id: " + id
+                        )
+                );
+
+        AccountStatus previousStatus = account.getStatus();
 
         account.setStatus(status);
 
@@ -254,10 +339,15 @@ public class AccountService {
                 "Account status updated to: " + account.getStatus()
         );
 
+        log.info(
+                "Account status updated. accountId={}, previousStatus={}, newStatus={}",
+                id,
+                previousStatus,
+                status
+        );
+
         return account;
     }
-
-
 
     private Account findAccountForCurrentUserWithLock(Long id) {
 
@@ -273,6 +363,4 @@ public class AccountService {
                 .orElseThrow(() -> new ResourceNotFoundException(
                         "Account not found with id: " + id));
     }
-
-
 }

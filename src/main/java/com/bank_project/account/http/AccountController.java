@@ -22,7 +22,10 @@ public class AccountController {
     private final AccountMapper accountMapper;
     private final AccountService accountService;
 
-    public AccountController(AccountMapper accountMapper, AccountService accountService) {
+    public AccountController(
+            AccountMapper accountMapper,
+            AccountService accountService
+    ) {
         this.accountMapper = accountMapper;
         this.accountService = accountService;
     }
@@ -79,7 +82,8 @@ public class AccountController {
     })
     @PostMapping
     public ResponseEntity<AccountResponse> create(
-            @Valid @RequestBody AccountRequest request) {
+            @Valid @RequestBody AccountRequest request
+    ) {
 
         Account accountSaved = accountService.save(request);
 
@@ -102,7 +106,8 @@ public class AccountController {
     @PostMapping("/{id}/deposit")
     public ResponseEntity<AccountResponse> deposit(
             @PathVariable Long id,
-            @Valid @RequestBody TransactionRequest request) {
+            @Valid @RequestBody TransactionRequest request
+    ) {
 
         Account account = accountService.deposit(id, request);
 
@@ -125,7 +130,8 @@ public class AccountController {
     @PostMapping("/{id}/withdraw")
     public ResponseEntity<AccountResponse> withdraw(
             @PathVariable Long id,
-            @Valid @RequestBody TransactionRequest request) {
+            @Valid @RequestBody TransactionRequest request
+    ) {
 
         Account account = accountService.withdraw(id, request);
 
@@ -148,7 +154,8 @@ public class AccountController {
     @PutMapping("/{id}")
     public ResponseEntity<AccountResponse> update(
             @PathVariable Long id,
-            @Valid @RequestBody AccountUpdateRequest request) {
+            @Valid @RequestBody AccountUpdateRequest request
+    ) {
 
         Account account = accountService.update(id, request);
 
@@ -171,7 +178,8 @@ public class AccountController {
     @PatchMapping("/{id}/status")
     public ResponseEntity<AccountResponse> updateStatus(
             @PathVariable Long id,
-            @Valid @RequestBody StatusRequest request) {
+            @Valid @RequestBody StatusRequest request
+    ) {
 
         Account account = accountService.updateStatus(id, request.status());
 
@@ -197,17 +205,4 @@ public class AccountController {
 
         return ResponseEntity.noContent().build();
     }
-
-    private AccountResponse toResponse(Account account) {
-        return new AccountResponse(
-                account.getId(),
-                account.getAccountNumber(),
-                account.getBalance(),
-                account.getAccountType(),
-                account.getStatus(),
-                account.getCustomer().getId()
-        );
-    }
 }
-
-

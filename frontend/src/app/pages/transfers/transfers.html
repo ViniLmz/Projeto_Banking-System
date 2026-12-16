@@ -1,0 +1,163 @@
+
+<div class="transfers-container">
+
+  <header class="transfers-header">
+    <div>
+      <h1>Transfers</h1>
+      <p>Transfer money between bank accounts.</p>
+    </div>
+  </header>
+
+  @if (successMessage()) {
+    <div class="successMessage">
+      {{ successMessage() }}
+    </div>
+  }
+
+  @if (errorMessage()) {
+    <div class="errorMessage">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <section class="transfer-form-section">
+
+    <h2>New transfer</h2>
+
+    @if (isLoadingAccounts()) {
+      <p>Loading accounts...</p>
+    }
+
+    @else if (activeAccounts().length === 0) {
+      <p>No active accounts available.</p>
+    }
+
+    @else {
+
+      <form class="transfer-form" (ngSubmit)="submitTransfer()">
+
+        <div class="form-group">
+
+          <label for="sourceAccount">Source account</label>
+
+          <select
+            id="sourceAccount"
+            name="sourceAccount"
+            [ngModel]="sourceAccountId()"
+            (ngModelChange)="sourceAccountId.set($event)"
+            required
+          >
+            <option [ngValue]="null" disabled>
+              Select source account
+            </option>
+
+            @for (account of activeAccounts(); track account.id) {
+              <option [ngValue]="account.id">
+                {{ account.accountType }} -
+                {{ account.accountNumber }} -
+                {{ account.balance | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+              </option>
+            }
+
+          </select>
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="targetAccount">Destination account ID</label>
+
+          <input
+            id="targetAccount"
+            name="targetAccount"
+            type="number"
+            min="1"
+            placeholder="Enter destination account ID"
+            [ngModel]="targetAccountId()"
+            (ngModelChange)="targetAccountId.set($event)"
+            required
+          />
+
+        </div>
+
+        <div class="form-group">
+
+          <label for="amount">Transfer amount</label>
+
+          <input
+            id="amount"
+            name="amount"
+            type="number"
+            min="0.01"
+            step="0.01"
+            placeholder="Enter transfer amount"
+            [ngModel]="amount()"
+            (ngModelChange)="amount.set($event)"
+            required
+          />
+
+        </div>
+
+        <button
+          type="submit"
+          class="submit-transfer-button"
+          [disabled]="isLoadingTransfers()"
+        >
+          Submit Transfer
+        </button>
+
+      </form>
+
+    }
+
+  </section>
+
+  <section class="transfer-history-section">
+
+    <h2>Transfer history</h2>
+
+    @if (isLoadingTransfers()) {
+      <p>Loading transfer history...</p>
+    }
+
+    @else if (transfers().length > 0) {
+
+      <div class="transfer-list">
+
+        @for (transfer of transfers(); track transfer.id) {
+
+          <article class="transfer-card">
+
+            <div class="transfer-card-header">
+              <h3>Transfer #{{ transfer.id }}</h3>
+              <span>{{ transfer.status }}</span>
+            </div>
+
+            <p>From account: {{ transfer.sourceAccountId }}</p>
+            <p>To account: {{ transfer.targetAccountId }}</p>
+
+            <p>
+              Amount:
+              {{ transfer.amount | currency:'BRL':'symbol':'1.2-2':'pt-BR' }}
+            </p>
+
+            <p>
+              Date:
+              {{ transfer.date | date:'dd/MM/yyyy HH:mm' }}
+            </p>
+
+          </article>
+
+        }
+
+      </div>
+
+    }
+
+    @else {
+      <p>No transfers found.</p>
+    }
+
+  </section>
+
+</div>

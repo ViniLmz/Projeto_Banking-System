@@ -1,0 +1,41 @@
+<div class="login-container">
+  <h1>Welcome back</h1>
+  <p>Sign in to access your bank account.</p>
+
+  @if (errorMessage()) {
+    <div class="errorMessage">
+      {{ errorMessage() }}
+    </div>
+  }
+
+  <form (ngSubmit)="login()">
+    <div>
+      <label for="username">Username</label>
+      <input
+        id="username"
+        type="text"
+        name="username"
+        [(ngModel)]="formData.username"
+        placeholder="Enter your username"
+      >
+    </div>
+
+    <div>
+      <label for="password">Password</label>
+      <input
+        id="password"
+        type="password"
+        name="password"
+        [(ngModel)]="formData.password"
+        placeholder="Enter your password"
+      >
+    </div>
+
+    <button type="submit">Sign in</button>
+  </form>
+
+  <p class="register-link">
+    Don't have an account?
+    <a href="/register">Create one</a>
+  </p>
+</div>

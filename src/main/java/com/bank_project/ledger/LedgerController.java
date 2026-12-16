@@ -16,7 +16,6 @@ public class LedgerController {
 
 
 
-
     @GetMapping("/accounts/{accountId}")
     public List<LedgerEntryResponse> findByAccount(
             @PathVariable Long accountId

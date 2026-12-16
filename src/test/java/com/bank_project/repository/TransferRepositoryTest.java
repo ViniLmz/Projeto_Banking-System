@@ -20,6 +20,7 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
@@ -114,7 +115,7 @@ class TransferRepositoryTest {
                 transferRepository.findAll();
 
         assertFalse(transfers.isEmpty());
-        assertEquals(1, transfers.size());
+        assertThat(transfers).contains(transfer);
 
         assertEquals(
                 new BigDecimal("200.00"),

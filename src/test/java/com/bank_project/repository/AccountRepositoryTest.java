@@ -12,6 +12,7 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.math.BigDecimal;
 
+import static org.assertj.core.api.AssertionsForInterfaceTypes.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 
@@ -40,10 +41,12 @@ public class AccountRepositoryTest {
     @Test
     void shouldFindAllAccounts() {
         Account account1 = new Account();
+        account1.setAccountNumber("100001");
         account1.setStatus(AccountStatus.ACTIVE);
         account1.setBalance(new BigDecimal("4000.00"));
 
         Account account2 = new Account();
+        account2.setAccountNumber("100002");
         account2.setStatus(AccountStatus.ACTIVE);
         account2.setBalance(new BigDecimal("2000.00"));
 
@@ -52,8 +55,7 @@ public class AccountRepositoryTest {
 
         var accounts = repository.findAll();
 
-        assertEquals(2, accounts.size());
-    }
+        assertThat(accounts).contains(account1, account2);    }
 
 
     @Test

@@ -1,0 +1,220 @@
+
+<div class="audit-logs-container">
+
+  <header class="audit-logs-header">
+    <div>
+      <h1>Audit Trail</h1>
+      <p>Monitor and review system activities.</p>
+    </div>
+  </header>
+
+  <section class="filters-section">
+
+    <h2>Filters</h2>
+
+    <form (ngSubmit)="applyFilters()">
+
+      <div class="filters-grid">
+
+        <div class="form-group">
+          <label for="actorId">Actor ID</label>
+
+          <input
+            id="actorId"
+            type="number"
+            name="actorId"
+            min="1"
+            step="1"
+            [(ngModel)]="filterForm.actorId"
+            placeholder="Enter AppUser ID"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="action">Action</label>
+
+          <input
+            id="action"
+            type="text"
+            name="action"
+            [(ngModel)]="filterForm.action"
+            placeholder="Example: LOAN_APPROVED"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="resourceType">Resource Type</label>
+
+          <input
+            id="resourceType"
+            type="text"
+            name="resourceType"
+            [(ngModel)]="filterForm.resourceType"
+            placeholder="Example: LOAN"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="startDate">Start Date</label>
+
+          <input
+            id="startDate"
+            type="datetime-local"
+            name="startDate"
+            [(ngModel)]="filterForm.startDate"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="endDate">End Date</label>
+
+          <input
+            id="endDate"
+            type="datetime-local"
+            name="endDate"
+            [(ngModel)]="filterForm.endDate"
+          >
+        </div>
+
+      </div>
+
+      <div class="filter-actions">
+
+        <button type="submit" [disabled]="loading()">
+          Search
+        </button>
+
+        <button
+          type="button"
+          (click)="clearFilters()"
+          [disabled]="loading()"
+        >
+          Clear Filters
+        </button>
+
+      </div>
+
+    </form>
+
+  </section>
+
+  <!-- AUDIT LOG LIST -->
+
+  <section class="audit-list-section">
+
+    <div class="audit-list-header">
+      <div>
+        <h2>Audit Records</h2>
+        <p>{{ totalElements() }} records found</p>
+      </div>
+    </div>
+
+    @if (loading()) {
+
+      <p class="loading-message">
+        Loading audit records...
+      </p>
+
+    }
+
+    @else if (errorMessage()) {
+
+      <p class="error-message">
+        {{ errorMessage() }}
+      </p>
+
+    }
+
+    @else if (auditLogs().length > 0) {
+
+      <div class="audit-table-container">
+
+        <table class="audit-table">
+
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Actor ID</th>
+              <th>Username</th>
+              <th>Action</th>
+              <th>Resource Type</th>
+              <th>Resource ID</th>
+              <th>Description</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (log of auditLogs(); track log.id) {
+
+              <tr>
+
+                <td>{{ log.id }}</td>
+
+                <td>{{ log.actorId }}</td>
+
+                <td>{{ log.actorUsername }}</td>
+
+                <td>{{ log.action }}</td>
+
+                <td>{{ log.resourceType }}</td>
+
+                <td>{{ log.resourceId }}</td>
+
+                <td>{{ log.description }}</td>
+
+                <td>
+                  {{ log.createdAt | date:'dd/MM/yyyy HH:mm:ss' }}
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <!-- PAGINATION -->
+
+      <div class="pagination">
+
+        <button
+          type="button"
+          (click)="previousPage()"
+          [disabled]="currentPage() === 0 || loading()"
+        >
+          Previous
+        </button>
+
+        <span>
+          Page {{ currentPage() + 1 }} of {{ totalPages() }}
+        </span>
+
+        <button
+          type="button"
+          (click)="nextPage()"
+          [disabled]="currentPage() >= totalPages() - 1 || loading()"
+        >
+          Next
+        </button>
+
+      </div>
+
+    }
+
+    @else {
+
+      <p class="empty-message">
+        No audit records found.
+      </p>
+
+    }
+
+  </section>
+
+</div>
+c

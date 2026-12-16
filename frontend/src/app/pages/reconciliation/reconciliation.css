@@ -1,0 +1,277 @@
+
+:host {
+  display: block;
+  min-height: 100%;
+  color: #e5e7eb;
+}
+
+.reconciliation-container {
+  padding: 32px;
+  max-width: 1500px;
+  margin: 0 auto;
+}
+
+
+.reconciliation-header {
+  margin-bottom: 30px;
+}
+
+.reconciliation-header h2 {
+  font-size: 26px;
+  margin: 0 0 8px;
+  color: #f9fafb;
+}
+
+.reconciliation-header p {
+  color: #9ca3af;
+  margin: 0;
+}
+
+
+.account-section,
+.results-section {
+  background: #171717;
+  border: 1px solid #303030;
+  border-radius: 10px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+
+.section-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  color: #f9fafb;
+}
+
+.section-heading p {
+  color: #9ca3af;
+  font-size: 13px;
+  margin: 7px 0 0;
+}
+
+
+.account-selector {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  max-width: 420px;
+  margin-bottom: 24px;
+}
+
+.account-selector label {
+  color: #d1d5db;
+  font-size: 13px;
+}
+
+.account-selector select {
+  background: #242424;
+  border: 1px solid #444;
+  border-radius: 6px;
+  padding: 12px;
+  color: #f9fafb;
+  outline: none;
+  cursor: pointer;
+}
+
+.account-selector select:focus {
+  border-color: #eab308;
+}
+
+
+.account-summary {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: #202020;
+  border: 1px solid #303030;
+  border-radius: 8px;
+}
+
+.account-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.account-summary span,
+.result-card span {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.account-summary strong {
+  color: #f3f4f6;
+  font-size: 15px;
+}
+
+
+.reconcile-button {
+  background: #eab308;
+  color: #171717;
+  border: none;
+  border-radius: 6px;
+  padding: 12px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, opacity 0.2s;
+}
+
+.reconcile-button:hover:not(:disabled) {
+  background: #facc15;
+}
+
+.reconcile-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+
+.results-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.result-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 20px;
+  background: #202020;
+  border: 1px solid #303030;
+  border-radius: 8px;
+  min-width: 0;
+}
+
+.result-card strong {
+  color: #f9fafb;
+  font-size: 21px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.result-card strong.credit {
+  color: #eab308;
+}
+
+.result-card strong.debit {
+  color: #f87171;
+}
+
+
+.status-badge {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.status-badge.reconciled {
+  background: #292713;
+  color: #eab308;
+}
+
+.status-badge.discrepancy {
+  background: #351f1f;
+  color: #f87171;
+}
+
+
+.reconciliation-message {
+  margin-top: 22px;
+  padding: 18px;
+  border-radius: 8px;
+  border: 1px solid #444;
+}
+
+.reconciliation-message strong {
+  display: block;
+  font-size: 14px;
+  margin-bottom: 7px;
+}
+
+.reconciliation-message p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #d1d5db;
+}
+
+.reconciliation-message.success {
+  background: #292713;
+  border-color: #66520c;
+}
+
+.reconciliation-message.success strong {
+  color: #eab308;
+}
+
+.reconciliation-message.warning {
+  background: #351f1f;
+  border-color: #713333;
+}
+
+.reconciliation-message.warning strong {
+  color: #f87171;
+}
+
+
+.loading-message,
+.empty-message {
+  color: #9ca3af;
+  font-size: 14px;
+  padding: 15px 0;
+}
+
+.error-message {
+  background: #351f1f;
+  border: 1px solid #713333;
+  border-radius: 8px;
+  padding: 14px 18px;
+  margin-bottom: 20px;
+  color: #f87171;
+  font-size: 13px;
+}
+
+
+@media (max-width: 900px) {
+  .results-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .account-summary {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 550px) {
+  .reconciliation-container {
+    padding: 20px;
+  }
+
+  .results-grid,
+  .account-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+  }
+
+  .result-card strong {
+    font-size: 19px;
+  }
+}

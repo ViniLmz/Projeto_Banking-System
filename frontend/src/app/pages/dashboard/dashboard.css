@@ -1,0 +1,207 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  padding: 40px 24px;
+
+  background:
+    radial-gradient(
+      ellipse at 15% 10%,
+      rgba(255, 202, 40, 0.10),
+      transparent 40%
+    ),
+    radial-gradient(1px 1px at 8% 18%, white 98%, transparent 100%),
+    radial-gradient(2px 2px at 30% 75%, #ffca28 98%, transparent 100%),
+    radial-gradient(1px 1px at 75% 25%, white 98%, transparent 100%),
+    radial-gradient(1px 1px at 90% 80%, #ffca28 98%, transparent 100%),
+    linear-gradient(
+      135deg,
+      #050505 0%,
+      #171717 50%,
+      #292929 100%
+    );
+}
+
+.dashboard-container {
+  width: 100%;
+  max-width: 1150px;
+  margin: 0 auto;
+}
+
+
+.dashboard-header {
+  margin-bottom: 35px;
+}
+
+.dashboard-header h1 {
+  margin-bottom: 8px;
+  color: #ffffff;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.8px;
+}
+
+.dashboard-header p {
+  color: #999999;
+  font-size: 14px;
+}
+
+
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  margin-bottom: 42px;
+}
+
+.summary-card {
+  position: relative;
+  overflow: hidden;
+
+  padding: 26px;
+  border: 1px solid #393939;
+  border-radius: 14px;
+
+  background: linear-gradient(145deg, #222222, #151515);
+
+  box-shadow: 0 12px 35px rgba(0, 0, 0, 0.3);
+
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.summary-card:hover {
+  transform: translateY(-3px);
+  border-color: #9d7b20;
+}
+
+.summary-card h2 {
+  margin-bottom: 16px;
+  color: #a5a5a5;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.summary-card p {
+  color: #ffca28;
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+}
+
+
+.accounts-section {
+  margin-top: 10px;
+}
+
+.accounts-section > h2 {
+  margin-bottom: 20px;
+  color: #ffffff;
+  font-size: 21px;
+  font-weight: 650;
+}
+
+.account-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 20px;
+}
+
+
+.account-card {
+  padding: 24px;
+
+  border: 1px solid #383838;
+  border-radius: 13px;
+
+  background: linear-gradient(145deg, #202020, #141414);
+
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.25);
+
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.account-card:hover {
+  transform: translateY(-3px);
+  border-color: #9d7b20;
+}
+
+.account-card h3 {
+  margin-bottom: 20px;
+  color: #ffca28;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.account-card p {
+  margin-bottom: 13px;
+  color: #a5a5a5;
+  font-size: 13px;
+}
+
+.account-card p:nth-of-type(2) {
+  margin-top: 19px;
+  margin-bottom: 19px;
+  color: #ffffff;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.account-card p:last-child {
+  display: inline-block;
+  margin-bottom: 0;
+  padding: 6px 11px;
+
+  border: 1px solid #66551f;
+  border-radius: 20px;
+
+  background: rgba(255, 202, 40, 0.08);
+  color: #ffda65;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+
+.errorMessage {
+  margin-bottom: 22px;
+  padding: 14px 16px;
+
+  border: 1px solid #873e3e;
+  border-radius: 9px;
+
+  background: rgba(220, 50, 50, 0.10);
+  color: #ff8585;
+
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+
+.dashboard-container > p,
+.accounts-section > p {
+  color: #a0a0a0;
+  font-size: 14px;
+}
+
+
+@media (max-width: 650px) {
+  :host {
+    padding: 28px 16px;
+  }
+
+  .dashboard-header h1 {
+    font-size: 25px;
+  }
+
+  .summary-cards {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    margin-bottom: 32px;
+  }
+
+  .summary-card {
+    padding: 21px;
+  }
+
+  .account-list {
+    grid-template-columns: 1fr;
+  }
+}

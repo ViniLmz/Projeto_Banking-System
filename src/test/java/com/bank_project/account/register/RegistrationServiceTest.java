@@ -6,18 +6,25 @@ import com.bank_project.account.domain.Account;
 import com.bank_project.account.domain.AccountStatus;
 import com.bank_project.account.domain.AccountType;
 import com.bank_project.account.infra.AccountRepository;
+import com.bank_project.audit.AuditLogService;
 import com.bank_project.custumer.Custumer;
 import com.bank_project.custumer.CustumerRepository;
+import com.bank_project.exception.CpfAlreadyExistsException;
+import com.bank_project.exception.EmailAlreadyExistsException;
+import com.bank_project.exception.UsernameAlreadyExistsException;
 import com.bank_project.user.AppUser;
 import com.bank_project.user.AppUserRepository;
 import com.bank_project.user.UserRole;
+
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 import org.mockito.ArgumentCaptor;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -40,6 +47,8 @@ class RegistrationServiceTest {
     private AccountNumberGenerator accountNumberGenerator;
 
     @Mock
+    private AuditLogService auditLogService;
+    @Mock
     private PasswordEncoder passwordEncoder;
 
     @InjectMocks
@@ -59,11 +68,16 @@ class RegistrationServiceTest {
         );
     }
 
+
     @Test
     void shouldRegisterCustomerSuccessfully() {
 
         when(custumerRepository.save(any(Custumer.class)))
-                .thenAnswer(invocation -> invocation.getArgument(0));
+                .thenAnswer(invocation -> {
+                    Custumer customer = invocation.getArgument(0);
+                    customer.setId(1L);
+                    return customer;
+                });
 
         when(accountNumberGenerator.generate())
                 .thenReturn("5839201746");
@@ -71,14 +85,29 @@ class RegistrationServiceTest {
         when(passwordEncoder.encode(request.password()))
                 .thenReturn("encryptedPassword");
 
-        RegistrationResponse response =
-                registrationService.save(request);
+        when(accountRepository.save(any(Account.class)))
+                .thenAnswer(invocation -> {
+                    Account account = invocation.getArgument(0);
+                    account.setId(1L);
+                    return account;
+                });
+
+        when(appUserRepository.save(any(AppUser.class)))
+                .thenAnswer(invocation -> {
+                    AppUser user = invocation.getArgument(0);
+                    user.setId(1L);
+                    return user;
+                });
+
+        RegistrationResponse response = registrationService.save(request);
 
         assertNotNull(response);
+
         assertEquals(
                 "Registration completed successfully",
                 response.message()
         );
+
         assertEquals("joao123", response.username());
         assertEquals("5839201746", response.accountNumber());
 
@@ -113,7 +142,10 @@ class RegistrationServiceTest {
         verify(passwordEncoder).encode(request.password());
         verify(custumerRepository).save(any(Custumer.class));
         verify(accountNumberGenerator).generate();
+        verify(accountRepository).save(any(Account.class));
+        verify(appUserRepository).save(any(AppUser.class));
     }
+
 
     @Test
     void shouldThrowExceptionWhenCpfAlreadyExists() {
@@ -122,7 +154,7 @@ class RegistrationServiceTest {
                 .thenReturn(true);
 
         assertThrows(
-                IllegalArgumentException.class,
+                CpfAlreadyExistsException.class,
                 () -> registrationService.save(request)
         );
 
@@ -138,7 +170,7 @@ class RegistrationServiceTest {
                 .thenReturn(true);
 
         assertThrows(
-                IllegalArgumentException.class,
+                EmailAlreadyExistsException.class,
                 () -> registrationService.save(request)
         );
 
@@ -154,7 +186,7 @@ class RegistrationServiceTest {
                 .thenReturn(true);
 
         assertThrows(
-                IllegalArgumentException.class,
+                UsernameAlreadyExistsException.class,
                 () -> registrationService.save(request)
         );
 

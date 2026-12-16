@@ -3,10 +3,7 @@ package com.bank_project.account;
 import com.bank_project.account.domain.Account;
 import com.bank_project.auth.JwtService;
 import com.bank_project.exception.IdempotencyKeyConflictException;
-import com.bank_project.transfer.Transfer;
-import com.bank_project.transfer.TransferController;
-import com.bank_project.transfer.TransferRequest;
-import com.bank_project.transfer.TransferService;
+import com.bank_project.transfer.*;
 import com.bank_project.user.CustomUserDetailsService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +21,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @WebMvcTest(TransferController.class)
@@ -38,6 +36,8 @@ public class TransferControllerTest {
     @MockitoBean
     private JwtService jwtService;
 
+    @MockitoBean
+    private TransferMapper mapper;
     @MockitoBean
     private CustomUserDetailsService customUserDetailsService;
 
@@ -70,7 +70,10 @@ public class TransferControllerTest {
     void shouldReturn200WhenTransfer() throws Exception {
 
         Account source = new Account();
+        source.setId(1L);
+
         Account target = new Account();
+        target.setId(2L);
 
         Transfer transfer = new Transfer(
                 1L,
@@ -82,31 +85,46 @@ public class TransferControllerTest {
                 "transfer-123"
         );
 
+        TransferResponse response = new TransferResponse(
+                1L,
+                1L,
+                2L,
+                new BigDecimal("2000.00"),
+                LocalDateTime.of(2026, 11, 2, 15, 0),
+                "COMPLETED"
+        );
+
         when(transferService.transfer(
                 anyString(),
                 any(TransferRequest.class)
         )).thenReturn(transfer);
 
+        when(mapper.toResponse(transfer)).thenReturn(response);
+
         mockMvc.perform(post("/api/transfers")
                         .header("Idempotency-Key", "transfer-123")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                        {
-                            "sourceAccountId": 1,
-                            "targetAccountId": 2,
-                            "amount": 2000.00
-                        }
-                        """))
+                            {
+                                "sourceAccountId": 1,
+                                "targetAccountId": 2,
+                                "amount": 2000.00
+                            }
+                            """))
+                .andDo(print())
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(1))
+                .andExpect(jsonPath("$.sourceAccountId").value(1))
+                .andExpect(jsonPath("$.targetAccountId").value(2))
                 .andExpect(jsonPath("$.amount").value(2000.00))
-                .andExpect(jsonPath("$.status").value("COMPLETED"))
-                .andExpect(jsonPath("$.idempotencyKey").value("transfer-123"));
+                .andExpect(jsonPath("$.status").value("COMPLETED"));
 
         verify(transferService).transfer(
                 anyString(),
                 any(TransferRequest.class)
         );
+
+        verify(mapper).toResponse(transfer);
     }
 
     @Test

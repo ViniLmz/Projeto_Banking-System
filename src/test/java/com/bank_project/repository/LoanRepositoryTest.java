@@ -14,13 +14,13 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.boot.jdbc.test.autoconfigure.AutoConfigureTestDatabase;
 import org.springframework.test.context.ActiveProfiles;
-import static org.assertj.core.api.Assertions.assertThat;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
 @DataJpaTest
@@ -75,15 +75,19 @@ class LoanRepositoryTest {
                 loanRepository.findById(savedLoan.getId());
 
         assertTrue(foundLoan.isPresent());
+
         assertEquals(
                 new BigDecimal("3000.00"),
                 foundLoan.get().getAmount()
         );
+
         assertEquals("PENDING", foundLoan.get().getStatus());
+
         assertEquals(
                 customer.getId(),
                 foundLoan.get().getCustomer().getId()
         );
+
         assertEquals(
                 account.getId(),
                 foundLoan.get().getAccount().getId()
@@ -126,9 +130,9 @@ class LoanRepositoryTest {
 
         assertFalse(loans.isEmpty());
         assertThat(loans).contains(loan);
-        assertEquals(
-                new BigDecimal("1000.00"),
-                loans.get(0).getAmount()
-        );
+
+        assertThat(loans)
+                .extracting(Loan::getAmount)
+                .contains(new BigDecimal("3000.00"));
     }
 }

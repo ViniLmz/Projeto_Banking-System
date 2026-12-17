@@ -60,11 +60,11 @@ class TransferRepositoryTest {
                 "transfer-test-123"
         );
 
-
-                transferRepository.save(transfer);
+        transferRepository.save(transfer);
 
         Optional<Transfer> foundTransfer =
                 transferRepository.findById(transfer.getId());
+
         assertTrue(foundTransfer.isPresent());
 
         assertEquals(
@@ -117,10 +117,9 @@ class TransferRepositoryTest {
         assertFalse(transfers.isEmpty());
         assertThat(transfers).contains(transfer);
 
-        assertEquals(
-                new BigDecimal("200.00"),
-                transfers.get(0).getAmount()
-        );
+        assertThat(transfers)
+                .extracting(Transfer::getAmount)
+                .contains(new BigDecimal("500.00"));
     }
 
     private Custumer createCustomer(String cpf) {

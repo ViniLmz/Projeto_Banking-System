@@ -20,6 +20,9 @@ public class JwtService {
 
     public JwtService(@Value("${jwt.secret}") String secret) {
         byte[] keyBytes = Decoders.BASE64.decode(secret);
+
+        System.out.println("JWT key bytes: " + keyBytes.length);
+
         this.secretKey = Keys.hmacShaKeyFor(keyBytes);
     }
 
@@ -49,4 +52,6 @@ public class JwtService {
 
         return username.equals(userDetails.getUsername());
     }
+
+
 }

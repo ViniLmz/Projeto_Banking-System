@@ -21,7 +21,7 @@ jobs:
           MYSQL_USER: corebank_app
           MYSQL_PASSWORD: ci-app-password
         ports:
-          - 3306:3306
+          - 3307:3306
         options: >-
           --health-cmd="mysqladmin ping -h 127.0.0.1 -uroot -pci-root-password"
           --health-interval=10s

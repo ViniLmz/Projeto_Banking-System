@@ -26,7 +26,7 @@ public class TransferController {
 
 
     @Operation(summary = "Transfer money between accounts")
-    @ApiResponses(value = {
+    @ApigitResponses(value = {
             @ApiResponse(
                     responseCode = "200",
                     description = "Transfer successfully made"),

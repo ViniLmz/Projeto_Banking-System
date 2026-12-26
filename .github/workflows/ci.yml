@@ -172,4 +172,3 @@ jobs:
           fi
 
           echo "Core Bank deployed successfully!"
-  git add .github/workflows/ci.yml

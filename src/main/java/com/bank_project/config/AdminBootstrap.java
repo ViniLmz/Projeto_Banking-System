@@ -15,7 +15,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 @Profile("prod")
 @ConditionalOnProperty(
-        name = "app.admin-bootstrap.enabled",
+        name = "app.admin.bootstrap.enabled",
         havingValue = "true"
 )
 public class AdminBootstrap {
@@ -27,8 +27,8 @@ public class AdminBootstrap {
 
         return args -> {
 
-            String username = System.getenv("admin");
-            String password = System.getenv("BankTest123!");
+            String username = System.getenv("ADMIN_BOOTSTRAP_USERNAME");
+            String password = System.getenv("ADMIN_BOOTSTRAP_PASSWORD");
 
             if (username == null || username.isBlank()
                     || password == null || password.isBlank()) {
